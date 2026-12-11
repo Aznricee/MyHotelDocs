@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyHotel — система керування готелем</title>
+  <meta name="description" content="MyHotel — десктопна система керування готелем на C# / WinForms і SQLite: календар бронювань, рахунки, каса змін, повернення, витрати, звіти та ролі доступу.">
+  <meta property="og:title" content="MyHotel — система керування готелем">
+  <meta property="og:description" content="Календар бронювань, folio, каса змін, звіти й ролі доступу. C# / WinForms + SQLite.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><span class="logo-mark">M</span>MyHotel</a>
+    <div class="nav-links">
+      <a href="#features">Можливості</a>
+      <a href="#architecture">Архітектура</a>
+      <a href="#database">База даних</a>
+      <a href="#solutions">Рішення</a>
+      <a href="#stack">Стек</a>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/Aznricee/MyHotel" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">Курсовий проєкт · Бази даних</p>
+    <h1>Система керування <em>готелем</em></h1>
+    <p class="lead">MyHotel — десктопний застосунок для адміністратора готелю. Тут бронювання, заселення, рахунки гостей, каса змін, повернення коштів, витрати, план прибирання і звіти. Усе працює на одній базі SQLite.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#features">Переглянути можливості</a>
+      <a class="btn btn-ghost" href="#database">Дослідити схему БД</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>40</b><span>таблиць у схемі БД</span></div>
+      <div class="stat"><b>52</b><span>зовнішні ключі</span></div>
+      <div class="stat"><b>16</b><span>прав доступу для ролей</span></div>
+      <div class="stat"><b>~30 тис.</b><span>рядків коду C# (без дизайнера)</span></div>
+    </div>
+
+    <figure class="shot hero-shot">
+      <div class="shot-bar"><i></i><i></i><i></i></div>
+      <img src="assets/screenshots/calendar.png" alt="Головне вікно MyHotel з календарем бронювань" onerror="this.closest('.shot').classList.add('missing')">
+      <div class="shot-ph"><div><strong>Головне вікно з календарем</strong><br>Додайте скріншот: <code>docs/assets/screenshots/calendar.png</code></div></div>
+    </figure>
+  </div>
+</header>
+
+<!-- ============================== FEATURES ============================== -->
+<section id="features" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Можливості</p>
+      <h2>Повний робочий день адміністратора</h2>
+      <p>Від нового бронювання до закриття зміни: кожен крок записується в базу, перевіряється на конфлікти й потрапляє в журнал дій.</p>
+    </div>
+
+    <div class="features">
+      <article class="feature reveal">
+        <div class="feature-text">
+          <span class="tag">Календар</span>
+          <h3>Інтерактивна шахматка номерів</h3>
+          <p>Календар повністю намальований вручну (GDI+, подвійна буферизація). Тому він швидко працює навіть із сотнями бронювань.</p>
+          <ul>
+            <li>Бронювання можна перетягнути на інший номер, а період змінити, потягнувши за край</li>
+            <li>Перед збереженням накладання перевіряються прямо в БД, а не лише серед показаних днів</li>
+            <li>Заселення, виселення, зміна статусу, статус чистоти номера</li>
+            <li>Блокування номерів (ремонт тощо), маркери-іконки на бронюваннях</li>
+            <li>Налаштування вигляду: кольори статусів, розміри клітинок, смуги, підсвічування дня зміни</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <img src="assets/screenshots/calendar-drag.gif" alt="Перетягування бронювання в календарі" onerror="this.closest('.shot').classList.add('missing')">
+          <div class="shot-ph"><div><strong>Перетягування бронювання (GIF)</strong><br><code>docs/assets/screenshots/calendar-drag.gif</code></div></div>
+        </figure>
+      </article>
+
+      <article class="feature reveal">
+        <div class="feature-text">
+          <span class="tag">Бронювання</span>
+          <h3>Одиночне та групове бронювання</h3>
+          <p>Ціна розраховується автоматично: тариф × категорія номера × кількість гостей. За потреби її можна задати вручну.</p>
+          <ul>
+            <li>Джерело, компанія, знижка, тариф, додаткові місця</li>
+            <li>Туристичний збір, ранній заїзд і пізній виїзд як окремі послуги</li>
+            <li>Групове бронювання кількох номерів зі спільним заїздом і виїздом</li>
+            <li>Додаткові гості, коментарі, колір маркування, історія бронювань гостя</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <img src="assets/screenshots/batch-booking.png" alt="Форма групового бронювання" onerror="this.closest('.shot').classList.add('missing')">
+          <div class="shot-ph"><div><strong>Групове бронювання</strong><br><code>docs/assets/screenshots/batch-booking.png</code></div></div>
+        </figure>
+      </article>
+
+      <article class="feature reveal">
+        <div class="feature-text">
+          <span class="tag">Folio</span>
+          <h3>Рахунки гостя та оплати</h3>
+          <p>Кожне бронювання має один або кілька рахунків. Проживання нараховується автоматично по добах і саме узгоджується, коли змінюються дати.</p>
+          <ul>
+            <li>Кілька рахунків на бронювання, перенесення послуг між ними</li>
+            <li>Розділення послуги на частини (наприклад, оплата навпіл)</li>
+            <li>Оплата різними способами: готівка або безготівковий розрахунок</li>
+            <li>Квитанції за шаблонами, сума прописом українською</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <img src="assets/screenshots/folio.png" alt="Фоліо з рахунками гостя" onerror="this.closest('.shot').classList.add('missing')">
+          <div class="shot-ph"><div><strong>Folio: рахунки, послуги, оплати</strong><br><code>docs/assets/screenshots/folio.png</code></div></div>
+        </figure>
+      </article>
+
+      <article class="feature reveal">
+        <div class="feature-text">
+          <span class="tag">Каса</span>
+          <h3>Зміни, витрати й повернення</h3>
+          <p>Гроші завжди прив'язані до зміни. При переведенні зміни видно її баланс і статистику, а база автоматично копіюється.</p>
+          <ul>
+            <li>Каса зміни: готівка і безготівка за кожним способом оплати</li>
+            <li>Витрати за категоріями, зокрема з каси минулої зміни або з інших джерел</li>
+            <li>Повернення коштів за конкретною оплатою з розбивкою по послугах</li>
+            <li>Скасування повернень і м'яке видалення витрат зі збереженням автора змін</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <img src="assets/screenshots/cash.png" alt="Каса зміни" onerror="this.closest('.shot').classList.add('missing')">
+          <div class="shot-ph"><div><strong>Каса зміни / витрати</strong><br><code>docs/assets/screenshots/cash.png</code></div></div>
+        </figure>
+      </article>
+
+      <article class="feature reveal">
+        <div class="feature-text">
+          <span class="tag">Звіти</span>
+          <h3>Конструктор звітів у самій БД</h3>
+          <p>Звіт складається з SQL-запитів (до трьох) і RDLC-шаблону. Усе це зберігається в таблиці <code>saved_reports</code>, тому новий звіт додається без перекомпіляції.</p>
+          <ul>
+            <li>Категорії звітів, звіти за період або без нього</li>
+            <li>Перевірка шаблону: XML, набори даних і поля мають відповідати запитам</li>
+            <li>Архів попередніх версій шаблонів</li>
+            <li>Помилки SQL показуються зрозуміло, із номером запиту</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <img src="assets/screenshots/reports.png" alt="Редактор звітів" onerror="this.closest('.shot').classList.add('missing')">
+          <div class="shot-ph"><div><strong>Звіти та редактор звіту</strong><br><code>docs/assets/screenshots/reports.png</code></div></div>
+        </figure>
+      </article>
+
+      <article class="feature reveal">
+        <div class="feature-text">
+          <span class="tag">Housekeeping</span>
+          <h3>План прибирання</h3>
+          <p>План формується на обрану дату. Для кожного номера видно, що там відбувається: заїзд, виїзд, проживання чи пізній виїзд, і чистий він чи брудний.</p>
+          <ul>
+            <li>Експорт у PDF і друк для покоївок</li>
+            <li>Поле для коментаря чи підпису біля кожного номера</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <img src="assets/screenshots/cleaning.png" alt="План прибирання" onerror="this.closest('.shot').classList.add('missing')">
+          <div class="shot-ph"><div><strong>План прибирання</strong><br><code>docs/assets/screenshots/cleaning.png</code></div></div>
+        </figure>
+      </article>
+    </div>
+
+    <div class="mini-grid">
+      <div class="mini reveal"><h4>Гості</h4><p>База гостей із пошуком, країнами, типами документів, персональними знижками й чорним списком.</p></div>
+      <div class="mini reveal"><h4>Ролі та права</h4><p>Ролі з набором із 16 прав: від перегляду бронювань до змін налаштувань і повернень.</p></div>
+      <div class="mini reveal"><h4>Журнал дій</h4><p>Хто, коли й що зробив: кожна дія з бронюванням, рахунком чи налаштуванням записується в <code>logs</code>.</p></div>
+      <div class="mini reveal"><h4>Тарифи</h4><p>Ціна за категорію номера × кількість гостей у кожному тарифі, з обмеженнями CHECK у БД.</p></div>
+      <div class="mini reveal"><h4>Резервні копії</h4><p>Автоматично при зміні та вручну. Перед відновленням файл перевіряється, а поточна база зберігається як страхувальна копія.</p></div>
+      <div class="mini reveal"><h4>Довідники</h4><p>Номери, категорії, послуги, способи оплати, джерела, маркери, власники, реквізити готелю.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ARCHITECTURE ============================== -->
+<section id="architecture">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Архітектура</p>
+      <h2>Шари застосунку</h2>
+      <p>Класичний десктопний застосунок без ORM: інтерфейс звертається до сервісів, а сервіси працюють з SQLite через параметризовані SQL-запити й транзакції.</p>
+    </div>
+
+    <div class="arch reveal">
+      <div class="layers">
+        <div class="layer ui">
+          <h4>Інтерфейс · WinForms + MaterialSkin</h4>
+          <div class="chips">
+            <span class="chip">MainForm</span><span class="chip">CalendarControl</span><span class="chip">FolioControl</span>
+            <span class="chip">BookingForm</span><span class="chip">BatchBookingForm</span><span class="chip">PaymentForm</span>
+            <span class="chip">RefundForm</span><span class="chip">ShiftForm</span><span class="chip">CleaningControl</span>
+            <span class="chip">ReportsControl</span><span class="chip">Settings/*</span>
+          </div>
+        </div>
+        <div class="arrow">виклики</div>
+        <div class="layer svc">
+          <h4>Сервіси · бізнес-логіка</h4>
+          <div class="chips">
+            <span class="chip">RoomAvailabilityService</span><span class="chip">StayCalculationService</span>
+            <span class="chip">CalendarBillingService</span><span class="chip">CalendarDataService</span>
+            <span class="chip">FinanceService</span><span class="chip">ReportTemplateService</span>
+            <span class="chip">CurrencyToWords</span>
+          </div>
+        </div>
+        <div class="arrow">SQL + транзакції</div>
+        <div class="layer data">
+          <h4>Доступ до даних · ADO.NET</h4>
+          <div class="chips">
+            <span class="chip">System.Data.SQLite</span><span class="chip">DbConfig</span>
+            <span class="chip">SQLiteTransaction</span><span class="chip">DatabaseInitializer</span>
+          </div>
+        </div>
+        <div class="arrow">файл</div>
+        <div class="layer db">
+          <h4>База даних</h4>
+          <div class="chips">
+            <span class="chip">MyHotel.db</span><span class="chip">40 таблиць</span><span class="chip">тригери</span><span class="chip">індекси</span><span class="chip">CHECK</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="cross">
+        <h4>Наскрізні модулі</h4>
+        <dl>
+          <div><dt>UserSession</dt><dd>Поточний працівник і його права, перевірка кожної дії.</dd></div>
+          <div><dt>LoggerService</dt><dd>Журнал дій у БД, зокрема всередині транзакцій.</dd></div>
+          <div><dt>ErrorLog</dt><dd>Глобальний перехоплювач помилок замість аварійного закриття.</dd></div>
+          <div><dt>PasswordHasher</dt><dd>PBKDF2-SHA256, сіль, 100 000 ітерацій.</dd></div>
+          <div><dt>BackupService</dt><dd>Копії при зміні, ротація, безпечне відновлення.</dd></div>
+        </dl>
+      </aside>
+    </div>
+
+    <div class="flow">
+      <div class="flow-step reveal"><h4>Запуск</h4><p>Глобальна обробка помилок і підключення до файлу БД.</p></div>
+      <div class="flow-step reveal"><h4>Ініціалізація</h4><p>Створення схеми, міграції, базові довідники, перевірка адміністратора.</p></div>
+      <div class="flow-step reveal"><h4>Вхід</h4><p>Логін, перевірка хешу пароля, завантаження прав ролі.</p></div>
+      <div class="flow-step reveal"><h4>Робота</h4><p>Головне вікно: доступні лише ті розділи, на які є права.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== DATABASE ============================== -->
+<section id="database" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">База даних</p>
+      <h2>Схема з 40 таблиць</h2>
+      <p>Натисніть на таблицю, щоб побачити її стовпці та зв'язки. Таблиці, на які вона посилається, підсвічуються зеленим, а ті, що посилаються на неї, — помаранчевим.</p>
+    </div>
+
+    <div class="er-toolbar" id="er-toolbar"></div>
+    <div class="er">
+      <div>
+        <div class="er-grid" id="er-grid"></div>
+        <div class="er-legend">
+          <span><span class="badge pk">PK</span> первинний ключ</span>
+          <span><span class="badge fk">FK</span> зовнішній ключ (клікабельний)</span>
+          <span style="color:var(--green)">■ на неї посилається обрана</span>
+          <span style="color:var(--accent)">■ посилається на обрану</span>
+        </div>
+      </div>
+      <div class="er-detail" id="er-detail">
+        <div class="empty">Оберіть таблицю зліва. Почніть, наприклад, з <b>bookings</b>: це центр усієї схеми.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SOLUTIONS ============================== -->
+<section id="solutions">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Технічні рішення</p>
+      <h2>Цікаві задачі під капотом</h2>
+      <p>Кілька місць, де логіка готелю виявилась складнішою, ніж здається на перший погляд.</p>
+    </div>
+
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="p-overlap">Накладання</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-nights">Розрахунок діб</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-reconcile">Перерахунок</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-trigger">Тригер</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-hash">Паролі</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-migrate">Міграції</button>
+    </div>
+
+    <div class="panel" id="p-overlap" role="tabpanel">
+      <div>
+        <h3>Перевірка зайнятості номера</h3>
+        <p>Календар показує лише частину періоду, тому перевіряти конфлікти за даними на екрані не можна. Перевірка йде в БД, у тій самій транзакції, що й збереження.</p>
+        <p>Два інтервали перетинаються, якщо <code>початок₁ &lt; кінець₂</code> і <code>кінець₁ &gt; початок₂</code>. Скасовані бронювання не враховуються, а блокування номерів враховуються.</p>
+        <p class="file">Classes/RoomAvailabilityService.cs</p>
+      </div>
+      <pre class="code" data-lang="sql">SELECT b.arrival_date_time, b.departure_date_time
+FROM bookings b
+WHERE b.room_id = @RoomId
+  AND b.booking_status_id &lt;&gt; @Cancelled
+  AND datetime(b.arrival_date_time)   &lt; datetime(@Dep)
+  AND datetime(b.departure_date_time) &gt; datetime(@Arr)
+  AND (@ExcludeBooking IS NULL OR b.id &lt;&gt; @ExcludeBooking)
+ORDER BY datetime(b.arrival_date_time)
+LIMIT 1;
+
+-- те саме для room_blocks: ремонт, технічне блокування</pre>
+    </div>
+
+    <div class="panel" id="p-nights" role="tabpanel" hidden>
+      <div>
+        <h3>Скільки діб нараховувати</h3>
+        <p>Гість, який заїхав о 03:00 ночі, фактично займає номер з попередньої доби. Тому заїзд до 06:00 рахується як заїзд учора.</p>
+        <p>Крім того, система рахує, скільки діб уже «настало» на дату поточної зміни. Саме на стільки діб автоматично нараховується проживання.</p>
+        <p class="file">Classes/StayCalculationService.cs</p>
+      </div>
+      <pre class="code" data-lang="cs">public const int NightShiftThresholdHour = 6;
+
+DateTime billingArrivalDate = arrivalFull.Date;
+if (arrivalFull.Hour &lt; NightShiftThresholdHour)
+    billingArrivalDate = billingArrivalDate.AddDays(-1);
+
+int totalNights = Math.Max(1, (departureDate - billingArrivalDate).Days);
+
+if (currentShiftDate.HasValue)
+{
+    DateTime shift = currentShiftDate.Value.Date;
+    DateTime effectiveEnd = shift &lt; departureDate
+        ? shift
+        : departureDate.AddDays(-1);
+    daysToCharge = (effectiveEnd - billingArrivalDate).Days + 1;
+}</pre>
+    </div>
+
+    <div class="panel" id="p-reconcile" role="tabpanel" hidden>
+      <div>
+        <h3>Узгодження нарахувань після зміни дат</h3>
+        <p>Що робити, коли гість уже оплатив 3 доби, а адміністратор пересунув бронювання в календарі? Видалити оплачені нарахування не можна, а нарахувати ще раз неправильно.</p>
+        <p>Тому неоплачені нарахування поза новим періодом видаляються, оплачені переносяться на вільні дати нового періоду, а надлишок фіксується в коментарі до рахунку. Ручні послуги ніхто не чіпає.</p>
+        <p class="file">Classes/CalendarBillingService.cs</p>
+      </div>
+      <pre class="code" data-lang="cs">// Подобові послуги: проживання, туристичний збір, додаткове місце
+var nightly = new[]
+{
+    new { Code = ServiceConstants.Accommodation, Enabled = true },
+    new { Code = ServiceConstants.TouristTax,    Enabled = hasTourTax },
+    new { Code = ServiceConstants.AddedPlace,    Enabled = addedPlaces &gt; 0 }
+};
+
+foreach (var svc in nightly)
+{
+    var rows = LoadAutoCharges(conn, trans, bookingId, serviceId);
+    if (!svc.Enabled)
+    {
+        DeleteUnpaid(conn, trans, rows);
+        // оплачені лишаються, у рахунок пишеться примітка
+        continue;
+    }
+    // неоплачені поза періодом: видалити
+    // оплачені поза періодом: MoveCharges(...) на вільні дати
+}</pre>
+    </div>
+
+    <div class="panel" id="p-trigger" role="tabpanel" hidden>
+      <div>
+        <h3>Захист останнього адміністратора</h3>
+        <p>Якщо звільнити чи понизити єдиного адміністратора, ніхто більше не зможе змінити налаштування. Перевірка в інтерфейсі тут недостатня, тому правило задано в самій БД тригерами.</p>
+        <p class="file">Classes/DatabaseInitializer.cs</p>
+      </div>
+      <pre class="code" data-lang="sql">CREATE TRIGGER IF NOT EXISTS trg_keep_last_admin_update
+BEFORE UPDATE OF is_dismissal, role_id ON workers
+WHEN OLD.role_id = 1 AND OLD.is_dismissal = 0
+     AND (NEW.is_dismissal = 1 OR NEW.role_id &lt;&gt; 1)
+     AND (SELECT COUNT(1) FROM workers
+          WHERE role_id = 1 AND is_dismissal = 0
+            AND id &lt;&gt; OLD.id) = 0
+BEGIN
+    SELECT RAISE(ABORT,
+      'Неможливо звільнити або змінити роль останнього адміністратора');
+END;</pre>
+    </div>
+
+    <div class="panel" id="p-hash" role="tabpanel" hidden>
+      <div>
+        <h3>Зберігання паролів</h3>
+        <p>Паролі зберігаються як PBKDF2-HMAC-SHA256 із випадковою 16-байтовою сіллю та 100 000 ітерацій. Алгоритм, кількість ітерацій і сіль записані в саме значення, тож параметри можна посилити без міграції.</p>
+        <p>Порівняння виконується за сталий час. Старі паролі у відкритому вигляді теж розпізнаються, тому перехід на хешування пройшов без поломок.</p>
+        <p class="file">Classes/PasswordHasher.cs</p>
+      </div>
+      <pre class="code" data-lang="cs">// Формат: PBKDF2$SHA256$&lt;ітерації&gt;$&lt;сіль&gt;$&lt;хеш&gt;
+public static string Hash(string password)
+{
+    byte[] salt = new byte[SaltSize];
+    using (var rng = RandomNumberGenerator.Create())
+        rng.GetBytes(salt);
+
+    byte[] hash = Derive(password, salt, Iterations, HashSize);
+
+    return string.Join("$", Prefix, Algorithm, Iterations.ToString(),
+        Convert.ToBase64String(salt), Convert.ToBase64String(hash));
+}
+
+private static bool FixedTimeEquals(byte[] a, byte[] b)
+{
+    if (a.Length != b.Length) return false;
+    int diff = 0;
+    for (int i = 0; i &lt; a.Length; i++) diff |= a[i] ^ b[i];
+    return diff == 0;
+}</pre>
+    </div>
+
+    <div class="panel" id="p-migrate" role="tabpanel" hidden>
+      <div>
+        <h3>Міграції схеми без втрати даних</h3>
+        <p>Під час запуску застосунок перевіряє, які таблиці та стовпці вже є, і додає відсутні. Усе відбувається в одній транзакції. Тож стара база користувача оновлюється сама, а дані за потреби переносяться в нову структуру.</p>
+        <p class="file">Classes/DatabaseInitializer.cs</p>
+      </div>
+      <pre class="code" data-lang="cs">if (!ColumnExists(conn, transaction, "guests", "country_id"))
+{
+    Exec("ALTER TABLE guests ADD COLUMN country_id INTEGER;");
+
+    // перенос даних: текстове громадянство → довідник країн
+    Exec(@"UPDATE guests
+           SET country_id = (SELECT id FROM countries
+                             WHERE LOWER(name) = LOWER(guests.citizenship)
+                             LIMIT 1)
+           WHERE country_id IS NULL AND citizenship IS NOT NULL;");
+}
+
+if (!TableExists(conn, transaction, "refunds"))
+    Exec(sqlRefunds);   // + refund_items, індекси
+
+transaction.Commit();</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== STACK ============================== -->
+<section id="stack" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Стек</p>
+      <h2>Технології</h2>
+    </div>
+    <div class="stack">
+      <div class="stack-item reveal"><h4>C# · .NET Framework 4.7.2</h4><p>Мова та платформа застосунку.</p></div>
+      <div class="stack-item reveal"><h4>Windows Forms</h4><p>Інтерфейс, власні контроли, календар на GDI+.</p></div>
+      <div class="stack-item reveal"><h4>MaterialSkin 2</h4><p>Material-тема для форм і елементів керування.</p></div>
+      <div class="stack-item reveal"><h4>SQLite</h4><p>Вбудована БД в одному файлі: тригери, індекси, CHECK, FK.</p></div>
+      <div class="stack-item reveal"><h4>System.Data.SQLite</h4><p>ADO.NET-провайдер: параметризовані запити, транзакції.</p></div>
+      <div class="stack-item reveal"><h4>RDLC · ReportViewer</h4><p>Звіти й квитанції за шаблонами, що зберігаються в БД.</p></div>
+      <div class="stack-item reveal"><h4>iTextSharp</h4><p>Експорт плану прибирання в PDF.</p></div>
+      <div class="stack-item reveal"><h4>PBKDF2 (Rfc2898DeriveBytes)</h4><p>Хешування паролів працівників.</p></div>
+      <div class="stack-item reveal"><h4>Git</h4><p>Історія розробки з червня 2026 року.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RUN ============================== -->
+<section id="run">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Запуск</p>
+      <h2>Як спробувати</h2>
+    </div>
+    <div class="run reveal">
+      <ol>
+        <li><b>Клонуйте репозиторій</b> і відкрийте <code>MyHotel.slnx</code> у Visual Studio 2022.</li>
+        <li><b>Відновіть NuGet-пакети</b>: Visual Studio зробить це під час першої збірки.</li>
+        <li><b>Запустіть проєкт.</b> Якщо файлу БД немає, застосунок сам створить схему та базові довідники.</li>
+        <li><b>Увійдіть як адміністратор</b> і заповніть номери, категорії й тарифи в налаштуваннях.</li>
+      </ol>
+      <div class="note">Потрібна Windows із .NET Framework 4.7.2 та Microsoft Report Viewer (встановлюється як NuGet-пакет разом із проєктом).</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>MyHotel · курсовий проєкт з дисципліни «Бази даних», 2026</span>
+    <a href="https://github.com/Aznricee/MyHotel" target="_blank" rel="noopener">github.com/Aznricee/MyHotel</a>
+  </div>
+</footer>
+
+<script src="js/schema.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
