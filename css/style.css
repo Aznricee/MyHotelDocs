@@ -222,12 +222,6 @@ pre.code {
 .stack-item h4 { margin: 0 0 4px; font-size: 17px; }
 .stack-item p { margin: 0; font-size: 15px; color: var(--ink-soft); }
 
-/* ---------- run ---------- */
-.run { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
-.run ol { margin: 0; padding-left: 22px; display: grid; gap: 12px; color: var(--ink-soft); }
-.run ol b { color: var(--ink); }
-.note { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; font-size: 15px; color: var(--ink-soft); }
-
 /* ---------- footer ---------- */
 footer { padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--ink-mute); font-size: 14px; }
 footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
@@ -243,7 +237,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
   .nav-links { display: none; }
-  .feature, .panel, .run, .arch, .er { grid-template-columns: 1fr; gap: 28px; }
+  .feature, .panel, .arch, .er { grid-template-columns: 1fr; gap: 28px; }
   .feature:nth-child(even) .feature-text { order: 0; }
   .er-detail { position: static; }
   .stats, .flow { grid-template-columns: repeat(2, 1fr); }
