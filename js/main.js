@@ -43,6 +43,43 @@
     });
   });
 
+  /* ---------- functions search ---------- */
+  const fnSearch = document.getElementById("fn-search");
+  if (fnSearch) {
+    const fnCards = [...document.querySelectorAll(".fn-card")];
+    const fnItems = fnCards.flatMap(card => [...card.querySelectorAll("li")].map(li => ({ card, li, text: li.textContent })));
+    const fnStatus = document.getElementById("fn-status");
+    const fnEmpty = document.getElementById("fn-empty");
+    const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escHtml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const total = fnItems.length;
+    const plural = (n, one, few, many) => {
+      const m10 = n % 10, m100 = n % 100;
+      return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
+    };
+    const summary = () => `${fnCards.length} ${plural(fnCards.length, "модуль", "модулі", "модулів")} · ${total} ${plural(total, "функція", "функції", "функцій")}`;
+    fnStatus.textContent = summary();
+
+    fnSearch.addEventListener("input", () => {
+      const q = fnSearch.value.trim();
+      let shown = 0;
+      fnCards.forEach(card => {
+        const titleHit = !!q && card.querySelector("header").textContent.toLowerCase().includes(q.toLowerCase());
+        let cardShown = 0;
+        fnItems.filter(x => x.card === card).forEach(x => {
+          const hit = !q || titleHit || x.text.toLowerCase().includes(q.toLowerCase());
+          x.li.hidden = !hit;
+          x.li.innerHTML = q && hit && !titleHit ? escHtml(x.text).replace(new RegExp(escRe(escHtml(q)), "gi"), m => `<mark>${m}</mark>`) : escHtml(x.text);
+          if (hit) cardShown++;
+        });
+        card.hidden = cardShown === 0;
+        shown += cardShown;
+      });
+      fnEmpty.hidden = shown > 0;
+      fnStatus.textContent = q ? `Знайдено: ${shown} з ${total}` : summary();
+    });
+  }
+
   /* ---------- tiny syntax highlighter ---------- */
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const KW = {
